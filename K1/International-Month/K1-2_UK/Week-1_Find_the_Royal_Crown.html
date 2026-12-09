@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find the Royal Crown</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9f1de;color:#25203a;font:18px Arial,sans-serif;text-align:center}
+main{max-width:1150px;margin:auto;padding:2vh 3vw}h1{font-size:clamp(26px,5vw,64px);margin:0 0 10px}
+#prompt{font-size:clamp(20px,3.5vw,44px);font-weight:bold;margin:12px 0}
+#choices{display:flex;gap:2%;margin:2vh 0}button{cursor:pointer;font:inherit;font-weight:bold}
+.cover{width:32%;height:clamp(110px,43vh,400px);border:5px solid #332744;border-radius:28px;background:#82324f;color:white;font-size:clamp(28px,6vw,80px)}
+.cover:nth-child(2){background:#245588}.cover:nth-child(3){background:#216451}
+.cover.open{background:#fff8dd;color:#332744}.cover:disabled{opacity:1;cursor:default}
+button:focus{outline:4px solid #101010;outline-offset:4px}
+svg{width:90%;height:76%;vertical-align:middle}.controls button{padding:10px 18px;margin:4px;border:2px solid #332744;border-radius:12px;background:white;color:#25203a}
+small{display:block;margin-top:10px}
+</style>
+</head>
+<body><main>
+<h1>Find the Royal Crown</h1>
+<p id="prompt" aria-live="polite"></p>
+<div id="choices">
+<button class="cover" type="button"></button>
+<button class="cover" type="button"></button>
+<button class="cover" type="button"></button>
+</div>
+<div class="controls"><button id="king">Hide king’s crown</button><button id="queen">Hide queen’s crown</button><button id="again">Hide again</button></div>
+<small>Teacher: Say “Where’s the crown?” Everyone points, then tap the group’s choice.</small>
+</main><script>
+(function () {
+  var covers = document.querySelectorAll('.cover');
+  var prompt = document.getElementById('prompt');
+  var shapes = {
+    king: '10,78 10,39 36,57 60,23 85,55 110,15 135,55 160,23 184,57 210,39 210,78',
+    queen: '10,78 10,56 36,56 60,39 85,56 110,17 135,56 160,39 184,56 210,56 210,78'
+  };
+  var role, hidden, found;
+  function hide(newRole) {
+    role = newRole;
+    hidden = Math.floor(Math.random() * covers.length);
+    found = false;
+    prompt.textContent = 'Where’s the ' + role + '’s crown?';
+    for (var i = 0; i < covers.length; i++) {
+      covers[i].className = 'cover';
+      covers[i].disabled = false;
+      covers[i].textContent = '?';
+      covers[i].setAttribute('aria-label', 'Lift cloth ' + (i + 1));
+    }
+  }
+  function reveal(i) {
+    if (found || covers[i].disabled) return;
+    var cover = covers[i];
+    cover.className = 'cover open';
+    cover.disabled = true;
+    if (i !== hidden) {
+      cover.textContent = 'Empty';
+      cover.setAttribute('aria-label', 'Empty cloth');
+      prompt.textContent = 'No crown. Point again!';
+      return;
+    }
+    found = true;
+    cover.innerHTML = '<svg viewBox="0 0 220 95" role="img" aria-label="' + role + ' crown"><polygon points="' + shapes[role] + '" fill="#ffd35a" stroke="#4c3418" stroke-width="4" stroke-linejoin="round"/></svg>';
+    cover.setAttribute('aria-label', role + ' crown found');
+    prompt.textContent = 'You found the ' + role + '’s crown!';
+    for (var j = 0; j < covers.length; j++) covers[j].disabled = true;
+  }
+  for (var i = 0; i < covers.length; i++) {
+    (function (index) { covers[index].onclick = function () { reveal(index); }; })(i);
+  }
+  document.getElementById('king').onclick = function () { hide('king'); };
+  document.getElementById('queen').onclick = function () { hide('queen'); };
+  document.getElementById('again').onclick = function () { hide(role); };
+  hide('king');
+})();
+</script></body></html>

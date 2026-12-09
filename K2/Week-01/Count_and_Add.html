@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Counting Fun</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+  :root{
+    --happy:#FFC43D;
+    --sad:#5DA9E9;
+    --angry:#E96359;
+    --accent:#6EBE8F;
+    --navy:#2B3542;
+    --cream:#FFF9EB;
+    --white:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;min-height:100%;width:100%;max-width:100%;
+    background:var(--cream);
+    font-family:'Comic Sans MS','Trebuchet MS','Segoe UI',Verdana,sans-serif;
+    color:var(--navy);
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;
+  }
+  #app{
+    min-height:100dvh;width:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    padding:clamp(10px,2vw,24px);
+  }
+  .screen{
+    width:100%;max-width:1000px;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    gap:clamp(10px,2vh,20px);flex:1;
+  }
+  .hidden{display:none !important;}
+  h1{font-size:clamp(1.5rem,4vw,2.6rem);text-align:center;margin:0.2em 0 0 0;}
+  h2{font-size:clamp(1.2rem,3vw,2rem);text-align:center;margin:0;}
+  p.lead{font-size:clamp(1rem,2.2vw,1.5rem);text-align:center;max-width:38em;margin:0 auto;}
+
+  .big-btn{
+    border:none;border-radius:999px;font-family:inherit;font-weight:bold;
+    font-size:clamp(1.1rem,3vw,1.7rem);
+    padding:clamp(0.7em,2vw,1em) clamp(1.4em,4vw,2.1em);
+    cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,0.15);color:var(--white);
+    touch-action:manipulation;
+  }
+  .big-btn:active{transform:translateY(6px);box-shadow:0 0 0 rgba(0,0,0,0.15);}
+  .btn-accent{background:var(--accent);}
+  .btn-navy{background:var(--navy);}
+
+  .progress-caption{font-size:clamp(0.85rem,1.8vw,1.1rem);opacity:0.7;text-align:center;}
+
+  .topbar{width:100%;display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:10px;}
+  .star-tracker{
+    display:flex;align-items:center;gap:8px;background:var(--white);border-radius:999px;
+    padding:8px 18px;box-shadow:0 3px 0 rgba(0,0,0,0.08);font-size:clamp(1rem,2.2vw,1.4rem);font-weight:bold;
+  }
+  .star-tracker svg{width:26px;height:26px;}
+
+  .equation-card{
+    background:var(--white);
+    border-radius:32px;
+    box-shadow:0 6px 0 rgba(0,0,0,0.1);
+    padding:clamp(18px,3vw,34px) clamp(14px,3vw,30px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:clamp(8px,2vw,20px);
+    width:100%;
+    max-width:760px;
+    flex-wrap:wrap;
+  }
+  .group{
+    display:flex;
+    flex-wrap:wrap;
+    gap:clamp(4px,1.2vw,10px);
+    align-items:center;
+    justify-content:center;
+    max-width:clamp(120px,24vw,220px);
+  }
+  .group svg{width:clamp(34px,7vw,58px);height:clamp(34px,7vw,58px);}
+  .op-sym{
+    font-size:clamp(1.8rem,5vw,3rem);
+    font-weight:bold;
+    color:var(--navy);
+  }
+  .answer-box{
+    width:clamp(70px,12vw,110px);
+    height:clamp(70px,12vw,110px);
+    background:var(--cream);
+    border:4px dashed var(--navy);
+    border-radius:20px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:clamp(2rem,7vw,3.4rem);
+    font-weight:bold;
+    color:var(--navy);
+    transition:background .2s ease, border-color .2s ease;
+  }
+  .answer-box.filled{
+    border-style:solid;
+    background:var(--accent);
+    color:var(--white);
+  }
+
+  .choices{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:clamp(10px,2.4vw,24px);
+    width:100%;
+    max-width:560px;
+  }
+  @media (max-width:480px){
+    .choices{grid-template-columns:repeat(3,1fr);}
+  }
+  .choice-btn{
+    border:none;border-radius:24px;
+    font-size:clamp(1.8rem,6vw,3rem);
+    font-weight:bold;color:var(--white);background:var(--sad);
+    padding:clamp(0.5em,3vw,0.9em) 0;
+    cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,0.15);
+    min-height:clamp(80px,14vw,130px);
+    touch-action:manipulation;
+  }
+  .choice-btn:active{transform:translateY(6px);box-shadow:0 0 0 rgba(0,0,0,0.15);}
+  .choice-btn:nth-child(3n+1){background:var(--happy);color:var(--navy);}
+  .choice-btn:nth-child(3n+2){background:var(--sad);}
+  .choice-btn:nth-child(3n+3){background:var(--angry);}
+
+  .feedback-msg{font-size:clamp(1.2rem,3.4vw,2rem);font-weight:bold;text-align:center;min-height:1.6em;}
+  .feedback-msg.correct{color:var(--accent);}
+  .feedback-msg.tryagain{color:var(--navy);}
+
+  @keyframes pop{0%{transform:scale(0.6);opacity:0;}60%{transform:scale(1.15);opacity:1;}100%{transform:scale(1);}}
+  .pop{animation:pop .4s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-10px);}40%{transform:translateX(10px);}60%{transform:translateX(-8px);}80%{transform:translateX(8px);}}
+  .shake{animation:shake .5s ease;}
+
+  .end-stars{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  .end-stars svg{width:clamp(36px,7vw,54px);height:clamp(36px,7vw,54px);}
+
+  .decor-row{display:flex;justify-content:center;gap:clamp(14px,4vw,50px);width:100%;flex-wrap:wrap;}
+  .decor-row svg{width:clamp(40px,7vw,64px);height:clamp(40px,7vw,64px);}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section class="screen" id="screen-start">
+    <h1>Counting Fun!</h1>
+    <div class="decor-row" id="start-decor"></div>
+    <p class="lead">Count the pictures, then tap the number that finishes the sum. All sums are 5 or less &mdash; have fun counting!</p>
+    <button class="big-btn btn-accent" id="btn-start" type="button">Start!</button>
+  </section>
+
+  <section class="screen hidden" id="screen-game">
+    <div class="topbar">
+      <div class="star-tracker"><svg viewBox="0 0 100 100"><polygon points="50,8 61,38 93,38 67,57 77,88 50,69 23,88 33,57 7,38 39,38" fill="#FFC43D" stroke="#2B3542" stroke-width="3" stroke-linejoin="round"/></svg> <span id="star-count">0</span> <span id="star-label">stars</span></div>
+    </div>
+    <div class="progress-caption" id="round-caption">Sum 1 of 6</div>
+
+    <div class="equation-card">
+      <div class="group" id="group-a"></div>
+      <div class="op-sym">+</div>
+      <div class="group" id="group-b"></div>
+      <div class="op-sym">=</div>
+      <div class="answer-box" id="answer-box">?</div>
+    </div>
+
+    <div class="choices" id="choices"></div>
+
+    <div class="feedback-msg" id="feedback"></div>
+
+    <div>
+      <button class="big-btn btn-navy" id="btn-quit" type="button" style="font-size:clamp(0.9rem,2vw,1.1rem);">Back to start</button>
+    </div>
+  </section>
+
+  <section class="screen hidden" id="screen-end">
+    <h2>Super counting!</h2>
+    <div class="decor-row" id="end-decor"></div>
+    <p class="lead" id="end-summary">You collected 6 stars!</p>
+    <div class="end-stars" id="end-stars-row"></div>
+    <button class="big-btn btn-accent" id="btn-play-again" type="button">Play again!</button>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var NAVY = "#2B3542", HAPPY="#FFC43D", ANGRY="#E96359", ACCENT="#6EBE8F";
+
+  function svgStar(){
+    return '<polygon points="50,8 61,38 93,38 67,57 77,88 50,69 23,88 33,57 7,38 39,38" fill="'+HAPPY+'" stroke="'+NAVY+'" stroke-width="4" stroke-linejoin="round"/>';
+  }
+  function svgHeart(){
+    return '<path d="M50 85 C10 60 10 25 35 20 C45 18 50 30 50 30 C50 30 55 18 65 20 C90 25 90 60 50 85 Z" fill="'+ANGRY+'" stroke="'+NAVY+'" stroke-width="3" stroke-linejoin="round"/>';
+  }
+  var SHAPES = [svgStar, svgHeart];
+
+  function makeGroup(container, count, shapeFn){
+    container.innerHTML = "";
+    for(var i=0;i<count;i++){
+      var s = document.createElementNS("http://www.w3.org/2000/svg","svg");
+      s.setAttribute("viewBox","0 0 100 100");
+      s.innerHTML = shapeFn();
+      container.appendChild(s);
+    }
+  }
+
+  function show(id){
+    ["screen-start","screen-game","screen-end"].forEach(function(s){
+      document.getElementById(s).classList.toggle("hidden", s!==id);
+    });
+    window.scrollTo(0,0);
+  }
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t=a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+
+  // All addend pairs (a,b), a>=1,b>=1, sum<=5
+  var ALL_PAIRS = [];
+  for(var a=1;a<=4;a++){
+    for(var bb=1;bb<=4;bb++){
+      if(a+bb<=5) ALL_PAIRS.push([a,bb]);
+    }
+  }
+
+  var TOTAL_ROUNDS = 6;
+  var rounds = [];
+  var currentRound = 0;
+  var stars = 0;
+  var answered = false;
+
+  function buildDistractors(correct){
+    var pool = [1,2,3,4,5].filter(function(n){ return n!==correct; });
+    pool = shuffle(pool);
+    return pool.slice(0,2);
+  }
+
+  function buildRounds(){
+    var pairs = shuffle(ALL_PAIRS).slice(0, TOTAL_ROUNDS);
+    rounds = pairs.map(function(p, idx){
+      var sum = p[0]+p[1];
+      var distractors = buildDistractors(sum);
+      var choices = shuffle([sum].concat(distractors));
+      return {a:p[0], b:p[1], sum:sum, shape: SHAPES[idx % SHAPES.length], choices: choices};
+    });
+    currentRound = 0;
+    stars = 0;
+    document.getElementById("star-count").textContent = stars;
+    document.getElementById("star-label").textContent = "stars";
+  }
+
+  var starEl = document.getElementById("star-count");
+  var caption = document.getElementById("round-caption");
+  var groupA = document.getElementById("group-a");
+  var groupB = document.getElementById("group-b");
+  var answerBox = document.getElementById("answer-box");
+  var choicesEl = document.getElementById("choices");
+  var feedback = document.getElementById("feedback");
+
+  function loadRound(){
+    window.scrollTo(0,0);
+    answered = false;
+    feedback.textContent = "";
+    feedback.className = "feedback-msg";
+    var r = rounds[currentRound];
+    caption.textContent = "Sum " + (currentRound+1) + " of " + rounds.length;
+    makeGroup(groupA, r.a, r.shape);
+    makeGroup(groupB, r.b, r.shape);
+    answerBox.textContent = "?";
+    answerBox.classList.remove("filled");
+
+    choicesEl.innerHTML = "";
+    r.choices.forEach(function(num){
+      var btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.type = "button";
+      btn.textContent = num;
+      btn.addEventListener("click", function(){ handleChoice(num, btn, r); });
+      choicesEl.appendChild(btn);
+    });
+  }
+
+  function spawnStarBurst(){
+    var count = 8;
+    var originX = window.innerWidth/2;
+    var originY = window.innerHeight*0.32;
+    for(var i=0;i<count;i++){
+      var s = document.createElement("div");
+      s.innerHTML = '<svg viewBox="0 0 100 100" style="width:34px;height:34px;">'+svgStar()+'</svg>';
+      s.style.position = "fixed";
+      s.style.pointerEvents = "none";
+      s.style.zIndex = "50";
+      var angle = (Math.PI*2*i/count) + Math.random()*0.4;
+      var dist = 90 + Math.random()*90;
+      var dx = Math.cos(angle)*dist;
+      var dy = Math.sin(angle)*dist;
+      s.style.left = originX + "px";
+      s.style.top = originY + "px";
+      s.style.transition = "transform 900ms ease-out, opacity 900ms ease-out";
+      document.body.appendChild(s);
+      requestAnimationFrame(function(){
+        s.style.transform = "translate(" + dx + "px," + dy + "px) scale(1.3) rotate(200deg)";
+        s.style.opacity = "0";
+      });
+      (function(el){ setTimeout(function(){ el.remove(); }, 950); })(s);
+    }
+  }
+
+  function handleChoice(num, btn, r){
+    if(answered) return;
+    if(num === r.sum){
+      answered = true;
+      stars += 1;
+      starEl.textContent = stars;
+      document.getElementById("star-label").textContent = (stars===1) ? "star" : "stars";
+      answerBox.textContent = num;
+      answerBox.classList.add("filled");
+      answerBox.classList.add("pop");
+      feedback.textContent = "Yay! " + r.a + " + " + r.b + " = " + r.sum + "!";
+      feedback.className = "feedback-msg correct pop";
+      spawnStarBurst();
+      [].forEach.call(choicesEl.querySelectorAll(".choice-btn"), function(b){ b.disabled = true; });
+      var nextBtn = document.createElement("button");
+      nextBtn.className = "big-btn btn-accent";
+      nextBtn.type = "button";
+      nextBtn.style.marginTop = "6px";
+      nextBtn.textContent = (currentRound+1 < rounds.length) ? "Next sum!" : "See my stars!";
+      nextBtn.addEventListener("click", function(){
+        nextBtn.remove();
+        currentRound += 1;
+        if(currentRound >= rounds.length){
+          showEndScreen();
+        } else {
+          loadRound();
+        }
+      });
+      feedback.parentNode.insertBefore(nextBtn, feedback.nextSibling);
+    } else {
+      feedback.textContent = "Try again! Count them all!";
+      feedback.className = "feedback-msg tryagain shake";
+      btn.classList.add("shake");
+      setTimeout(function(){ btn.classList.remove("shake"); }, 500);
+    }
+  }
+
+  function showEndScreen(){
+    show("screen-end");
+    document.getElementById("end-summary").textContent = "You collected " + stars + " star" + (stars===1?"":"s") + "!";
+    var row = document.getElementById("end-stars-row");
+    row.innerHTML = "";
+    for(var i=0;i<stars;i++){
+      var d = document.createElement("div");
+      d.className = "pop";
+      d.innerHTML = '<svg viewBox="0 0 100 100">'+svgStar()+'</svg>';
+      row.appendChild(d);
+    }
+  }
+
+  // decorative rows
+  function fillDecor(id, shapeFn, count){
+    var el = document.getElementById(id);
+    el.innerHTML = "";
+    for(var i=0;i<count;i++){
+      var s = document.createElementNS("http://www.w3.org/2000/svg","svg");
+      s.setAttribute("viewBox","0 0 100 100");
+      s.innerHTML = shapeFn();
+      el.appendChild(s);
+    }
+  }
+  fillDecor("start-decor", svgStar, 3);
+  fillDecor("end-decor", svgHeart, 3);
+
+  document.getElementById("btn-start").addEventListener("click", function(){
+    buildRounds();
+    show("screen-game");
+    loadRound();
+  });
+  document.getElementById("btn-play-again").addEventListener("click", function(){
+    buildRounds();
+    show("screen-game");
+    loadRound();
+  });
+  document.getElementById("btn-quit").addEventListener("click", function(){
+    show("screen-start");
+  });
+
+  show("screen-start");
+})();
+</script>
+</body>
+</html>

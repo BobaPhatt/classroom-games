@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J Letter Hunt · K1 Week 9 Tuesday</title>
+<style>
+:root{--cream:#fff8ec;--ink:#264653;--teal:#2a9d8f;--orange:#f4a261;--red:#e76f51;--pale:#dff1ed;--purple:#684a75}
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:var(--cream);color:var(--ink);font-family:"Trebuchet MS","Arial Rounded MT Bold",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:4px solid var(--purple);outline-offset:3px}button:disabled{opacity:.42;cursor:default}
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;gap:1.1vh;padding:1.2vh 1.3vw}
+header{background:var(--teal);color:#fff;border-radius:22px;padding:1.1vh 2vw;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 0 #1e746a}
+header h1{font-size:clamp(24px,4.8vh,50px);line-height:1}header p{font-size:clamp(13px,2.2vh,22px);font-weight:bold;margin-top:.5vh}.time{background:#fff;color:var(--teal);border-radius:999px;padding:9px 17px;font-size:clamp(14px,2.1vh,21px);font-weight:bold}
+#bar{display:flex;align-items:center;gap:15px;min-height:5.5vh}.prompt{flex:1;text-align:center;font-size:clamp(18px,3.1vh,31px);font-weight:900}.dots{display:flex;gap:8px}.dot{width:clamp(13px,2.2vh,21px);height:clamp(13px,2.2vh,21px);border:3px solid #a6d7d0;border-radius:50%;background:#fff}.dot.done{background:var(--teal);border-color:var(--teal)}.dot.now{background:#ffe0bd;border-color:var(--orange)}
+main{min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}.screen{display:none;width:100%;height:100%;align-items:center;justify-content:center;flex-direction:column;gap:2vh;text-align:center}.screen.on{display:flex}
+.letters{display:flex;gap:3vw}.letterCard{width:clamp(145px,31vh,310px);height:clamp(145px,31vh,310px);background:#fff;border:8px solid #bfe5e0;border-radius:34px;display:flex;align-items:center;justify-content:center;font:900 clamp(100px,25vh,245px)/1 "Century Gothic","Avenir Next",Arial,sans-serif;box-shadow:0 8px 0 #2a9d8f38}.bigline{font-size:clamp(25px,5vh,50px);font-weight:900}.smallline{font-size:clamp(16px,2.7vh,27px);font-weight:bold}
+.grid{width:min(1180px,96%);display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.7vh,18px)}.tile{aspect-ratio:1.35/1;background:#fff;border:6px solid #bfe5e0;border-radius:24px;font:900 clamp(50px,10vh,112px)/1 "Century Gothic","Avenir Next",Arial,sans-serif;box-shadow:0 5px 0 #2a9d8f32;transition:transform .15s,background .15s,border-color .15s}.tile:active:not(:disabled){transform:scale(.97)}.tile.good{background:var(--teal);border-color:#1c746a;color:#fff;box-shadow:none;opacity:1}.tile.wrong{background:#fde1d9;border-color:var(--red)}
+.message{min-height:5vh;font-size:clamp(18px,3.2vh,32px);font-weight:900}.message.good{color:#167367}.message.try{color:#b84e36}
+.start{border:0;border-radius:999px;background:var(--orange);padding:1.1vh 2.6vw;min-height:50px;font-size:clamp(17px,2.8vh,28px);font-weight:900;box-shadow:0 4px 0 #d7833c}.again{background:var(--purple);color:#fff;box-shadow:0 4px 0 #473250}
+footer{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}footer button{min-height:46px;padding:8px 17px;background:#fff;border:3px solid var(--orange);border-radius:999px;font-size:clamp(13px,2.1vh,20px);font-weight:bold}.nextFooter{background:var(--purple);color:#fff;border-color:var(--purple);min-width:150px}
+#guide,#modal{position:fixed;inset:0;background:#192c35b8;display:flex;align-items:center;justify-content:center;z-index:10;padding:20px}#guide[hidden],#modal[hidden]{display:none}.panel{width:min(850px,95vw);max-height:90vh;overflow:auto;background:var(--cream);border:5px solid var(--purple);border-radius:24px;padding:25px 30px;text-align:left}.panel h2{font-size:32px;margin-bottom:12px}.panel h3{font-size:22px;color:var(--teal);margin:16px 0 6px}.panel p,.panel li{font-size:18px;line-height:1.5}.panel ol{padding-left:26px}.panel .close{float:right}.modalBox{width:min(560px,92vw);background:var(--cream);border:5px solid var(--purple);border-radius:24px;padding:30px;text-align:center}.modalBox h2{font-size:32px;margin-bottom:12px}.modalBox p{font-size:20px;line-height:1.45;margin-bottom:20px}.modalBox button{margin:6px}
+@media(max-height:560px){#app{gap:.5vh;padding:.7vh 1vw}header{padding:.7vh 1.5vw}.grid{width:min(1000px,94%);gap:7px}.tile{border-width:4px;border-radius:16px}.screen{gap:1vh}.message{min-height:3.8vh}.letterCard{max-height:210px;max-width:210px}footer button{min-height:38px;padding:5px 12px}}
+@media(max-width:760px){.grid{grid-template-columns:repeat(4,1fr)}.letterCard{width:32vw;height:32vw}.tile{font-size:clamp(42px,13vw,80px)}.time{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div><h1>Capital J Letter Hunt</h1><p>K1 Week 9 · Tuesday · Capital J only</p></div><div class="time">30-minute class</div></header>
+<div id="bar"><div class="prompt" id="prompt">Find capital J</div><div class="dots" id="dots" aria-label="Progress"></div></div>
+<main>
+  <section id="intro" class="screen on"><div class="letters"><div class="letterCard">J</div></div><div class="bigline">Find capital J</div><div class="smallline">Look carefully. Point first. Then tap.</div><button id="start" class="start">Start Letter Hunt</button></section>
+  <section id="hunt" class="screen"><div class="grid" id="grid"></div><div class="message" id="huntMessage">Find every capital J.</div></section>
+  <section id="final" class="screen"><div class="letters"><div class="letterCard">J</div></div><div class="bigline">You found capital J!</div><div class="smallline">Point to J and say its name.</div><button id="again" class="start again">Play Again</button></section>
+</main>
+<footer><button id="back">← Back</button><button id="next" class="nextFooter">Next →</button><button id="repeat">Repeat prompt</button><button id="guideBtn">Teacher guide</button><button id="reset">Reset</button><button id="full">Full screen</button></footer>
+</div>
+<div id="guide" hidden><div class="panel"><button id="guideClose" class="start close">Close</button><h2>K1 letter-recognition guide</h2><h3>Learning target</h3><p>Children visually recognise capital J. Do not show or teach the lowercase form, and do not teach or test the letter sound.</p><h3>Use during the 30-minute class</h3><ol><li>Show capital J and say the letter name.</li><li>Ask everyone to look and point before one child taps.</li><li>Change the helper each round so the class does not wait for many individual turns.</li><li>After five rounds, point to J for the final check.</li></ol><h3>Teacher language</h3><p>“This is J.” “Find J.” “Look carefully.” “Point first. Now tap.”</p><h3>Important</h3><p>The 15-minute K1 class does not use this HTML game. Use the short teacher-led routine in Tuesday_Teacher_Notes.txt.</p></div></div>
+<div id="modal" hidden><div class="modalBox"><h2>Start again?</h2><p>Your current progress will be reset.</p><button id="cancelReset" class="start">Keep playing</button><button id="confirmReset" class="start again">Yes, reset</button></div></div>
+<script>
+(function(){'use strict';
+var HUNT_ROUNDS=5,phase=0,huntRound=0,remaining=0,locked=false,timers=[];
+var phases=['intro','hunt','final'];
+var rounds=[
+  ['J','J','J','A','F','T','L','I'],
+  ['J','J','J','G','C','L','T','F'],
+  ['J','J','J','C','U','S','E','K'],
+  ['J','J','J','B','P','Q','Y','H'],
+  ['J','J','J','M','N','V','X','Z']
+];
+var $=function(id){return document.getElementById(id)};
+function later(fn,ms){var t=setTimeout(function(){timers=timers.filter(function(x){return x!==t});fn()},ms);timers.push(t)}
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function shuffle(a,seed){var x=seed||1;for(var i=a.length-1;i>0;i--){x=(x*1664525+1013904223)>>>0;var j=x%(i+1),q=a[i];a[i]=a[j];a[j]=q}return a}
+function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id===id)});phase=phases.indexOf(id);sync()}
+function setMsg(text,kind){$('huntMessage').textContent=text;$('huntMessage').className='message '+(kind||'')}
+function dots(){var d=$('dots');d.innerHTML='';for(var i=0;i<phases.length;i++){var q=document.createElement('i');q.className='dot '+(i<phase?'done':i===phase?'now':'');d.appendChild(q)}}
+function sync(){dots();var id=phases[phase];$('back').disabled=phase===0||locked;$('next').disabled=locked||id==='intro'||id==='final'||id==='hunt'&&remaining>0;$('prompt').textContent=id==='intro'?'Find capital J':id==='hunt'?'Round '+(huntRound+1)+' of '+HUNT_ROUNDS+' · Find every capital J':'Celebrate capital J'}
+function begin(){huntRound=0;buildHunt();show('hunt')}
+function buildHunt(){var letters=shuffle(rounds[huntRound].slice(),311+huntRound),g=$('grid');remaining=3;g.innerHTML='';letters.forEach(function(ch){var b=document.createElement('button');b.className='tile';b.textContent=ch;b.dataset.target=ch==='J'?'1':'0';b.onclick=function(){huntTap(b)};g.appendChild(b)});setMsg('Find every capital J.','');sync()}
+function huntTap(b){if(locked||b.disabled)return;if(b.dataset.target==='1'){b.disabled=true;b.classList.add('good');remaining--;setMsg(remaining?'Yes—J! Keep looking.':'You found them all! Press Next.','good');sync()}else{b.classList.add('wrong');locked=true;setMsg('That is not J. Look carefully.','try');later(function(){b.classList.remove('wrong');locked=false;sync()},500)}}
+function goNext(){if(locked||$('modal').hidden===false||$('guide').hidden===false)return;if(phases[phase]==='hunt'&&remaining===0){if(huntRound+1<HUNT_ROUNDS){huntRound++;buildHunt()}else show('final')}}
+function goBack(){if(locked||phase<=0)return;if(phases[phase]==='final'){huntRound=HUNT_ROUNDS-1;buildHunt();show('hunt')}else show('intro')}
+function repeat(){if(locked||phases[phase]!=='hunt')return;setMsg('Find every capital J. Point first. Then tap.','')}
+function resetNow(){clearTimers();locked=false;huntRound=0;remaining=0;$('modal').hidden=true;show('intro')}
+function openReset(){if(locked)return;$('modal').hidden=false;$('cancelReset').focus()}
+function closeReset(){$('modal').hidden=true;$('reset').focus()}
+$('start').onclick=begin;$('next').onclick=goNext;$('back').onclick=goBack;$('repeat').onclick=repeat;$('again').onclick=openReset;$('reset').onclick=openReset;$('cancelReset').onclick=closeReset;$('confirmReset').onclick=resetNow;
+$('guideBtn').onclick=function(){if(locked)return;$('guide').hidden=false;$('guideClose').focus()};$('guideClose').onclick=function(){$('guide').hidden=true;$('guideBtn').focus()};$('full').onclick=function(){var d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen();else if(document.exitFullscreen)document.exitFullscreen()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('guide').hidden)$('guideClose').click();else if(!$('modal').hidden)closeReset();return}if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||!$('guide').hidden||!$('modal').hidden)return;if(e.key==='ArrowRight')goNext();if(e.key==='ArrowLeft')goBack();if(e.key.toLowerCase()==='r')repeat()});
+show('intro');
+})();
+</script>
+</body></html>

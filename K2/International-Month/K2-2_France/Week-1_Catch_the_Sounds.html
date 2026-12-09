@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catch the Sounds</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101e40;color:white;font:bold 24px Arial,sans-serif;text-align:center}
+header{padding:1vh}h1,p{margin:.5vh}h1{font-size:clamp(24px,5vh,48px)}
+#sky{height:51vh;position:relative;overflow:hidden;background:linear-gradient(#17264e,#304781);border-block:2px solid #839bd1}
+button{cursor:pointer;touch-action:manipulation;font:inherit;border:0;border-radius:14px;padding:.4em .8em}
+.falling{position:absolute;top:0;width:15%;height:clamp(55px,14vh,130px);padding:0;font-size:clamp(40px,10vh,95px);color:#17264e;background:#ffe386;box-shadow:0 6px #bc822f;animation:fall 9s linear infinite}
+@keyframes fall{from{transform:translateY(0)}to{transform:translateY(36vh)}}
+.falling:hover,.falling:focus-visible{outline:4px solid white}.wrong{background:#ff9ba9}
+#slots{display:flex;justify-content:center;gap:12px;margin:1vh}
+.slot{display:grid;place-items:center;width:15vw;height:12vh;border:3px dashed #8ca9e1;border-radius:14px;font-size:9vh}
+.slot.active{border-color:#ffe386}.slot.filled{background:#ffe386;color:#17264e;border-style:solid}
+#word{position:absolute;inset:0;display:grid;place-content:center;font-size:clamp(80px,26vh,240px);color:#ffe386;pointer-events:none}
+#word:empty{display:none}
+#action{background:#ffe386}#hint{font-size:clamp(16px,3vh,28px)}
+.fly{position:fixed;z-index:5;display:grid;place-items:center;border-radius:14px;background:#ffe386;color:#17264e;font-size:9vh;pointer-events:none}
+.confetti{position:absolute;left:50%;top:50%;width:14px;height:20px;pointer-events:none;animation:burst 1.3s ease-out both}
+@keyframes burst{0%{transform:scale(.2)}100%{transform:translate(var(--x),var(--y)) rotate(var(--spin));opacity:0}}
+</style>
+<header><h1>Catch the Sounds</h1><p id="progress"></p></header>
+<main>
+<div id="sky"><div id="letters"></div><div id="word"></div></div>
+<div id="slots" aria-label="Sound boxes"></div>
+<p id="hint" aria-live="polite"></p>
+<button id="action" type="button" hidden></button>
+<button id="reset" type="button">Reset</button>
+</main>
+<script>
+const words=['mat','sat','pat'];
+const get=id=>document.getElementById(id);
+const sky=get('sky'), letters=get('letters'), word=get('word'), slots=get('slots');
+const hint=get('hint'), action=get('action'), progress=get('progress');
+let round=0, count=0, phase='catch', busy=false, generation=0;
+function start(){
+  generation++; count=0; phase='catch'; busy=false;
+  document.querySelectorAll('.fly,.confetti').forEach(item=>item.remove());
+  letters.replaceChildren(); slots.replaceChildren(); word.textContent='';
+  action.hidden=true;
+  progress.textContent='Word '+(round+1)+' of '+words.length;
+  hint.textContent='Listen to the sound. Tap its letter!';
+  for(let i=0;i<3;i++){
+    const slot=document.createElement('span');
+    slot.className='slot'+(i===0?' active':''); slots.append(slot);
+  }
+  const choices=[...words[round], 'n', round===0?'s':'m'];
+  for(let i=choices.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [choices[i],choices[j]]=[choices[j],choices[i]];
+  }
+  choices.forEach((letter,index)=>{
+    const tile=document.createElement('button');
+    tile.type='button'; tile.className='falling'; tile.textContent=letter;
+    tile.style.left=(3+index*19)+'%';
+    tile.style.animationDelay=(-index*1.5)+'s';
+    tile.onclick=()=>catchLetter(tile,letter);
+    letters.append(tile);
+  });
+}
+function catchLetter(tile,letter){
+  if(busy || phase!=='catch')return;
+  if(letter!==words[round][count]){
+    tile.classList.add('wrong');
+    hint.textContent='Try again. Listen for the next sound.';
+    setTimeout(()=>tile.classList.remove('wrong'),350);
+    return;
+  }
+  busy=true;
+  const current=generation, slot=slots.children[count];
+  const from=tile.getBoundingClientRect(), to=slot.getBoundingClientRect();
+  const fly=document.createElement('span');
+  fly.className='fly'; fly.textContent=letter;
+  Object.assign(fly.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px'});
+  document.body.append(fly); tile.remove();
+  if(fly.animate)fly.animate([
+    {transform:'scale(1)'},{transform:'scale(1.2)',offset:.2},
+    {transform:'translate('+(to.left+to.width/2-from.left-from.width/2)+'px,'+(to.top+to.height/2-from.top-from.height/2)+'px) scale(.8)'}
+  ],{duration:430,fill:'forwards'});
+  setTimeout(()=>{
+    if(current!==generation)return;
+    fly.remove(); slot.textContent=letter; slot.className='slot filled';
+    count++; busy=false;
+    if(count<3){
+      slots.children[count].classList.add('active');
+      hint.textContent='Say the sound. Listen for the next one.';
+      return;
+    }
+    letters.replaceChildren(); word.textContent=words[round]; phase='blend';
+    hint.textContent='Slide the sounds together. Say the word!';
+    action.textContent='Celebrate'; action.hidden=false;
+  },430);
+}
+function celebrate(){
+  phase='celebrate'; hint.textContent='Great catch! Say the word one more time!';
+  for(let i=0;i<42;i++){
+    const piece=document.createElement('span'), angle=i*2.4;
+    piece.className='confetti';
+    piece.style.background=['#ffe386','#ff839f','#7debd3','#b9a6ff'][i%4];
+    piece.style.setProperty('--x',Math.cos(angle)*(16+i%8*4)+'vw');
+    piece.style.setProperty('--y',Math.sin(angle)*(10+i%7*3)+'vh');
+    piece.style.setProperty('--spin',i*41+'deg');
+    sky.append(piece);
+    setTimeout(()=>piece.remove(),1400);
+  }
+  action.textContent=round===words.length-1?'Play again':'Next word';
+}
+action.onclick=()=>{
+  if(phase==='blend')celebrate();
+  else if(phase==='celebrate'){round=(round+1)%words.length;start();}
+};
+get('reset').onclick=()=>{round=0;start();};
+start();
+</script>
+</html>

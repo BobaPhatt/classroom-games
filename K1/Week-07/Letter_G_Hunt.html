@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Letter G Hunt</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden}
+  body{
+    background:#FFF8EC;color:#264653;
+    font-family:"Nunito","Varela Round","SF Pro Rounded","Arial Rounded MT Bold","Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  }
+  #app{height:100vh;height:100dvh;width:100%;display:flex;flex-direction:column;padding:1.6vh 2vw;gap:1.6vh}
+  header{
+    background:#2A9D8F;color:#fff;border-radius:28px;text-align:center;
+    padding:1.4vh 2vw;flex:0 0 auto;box-shadow:0 4px 0 rgba(38,70,83,.18);
+  }
+  header h1{font-size:clamp(24px,5vh,52px);line-height:1.1;letter-spacing:.5px}
+  header p{font-size:clamp(14px,2.6vh,26px);margin-top:.4vh;opacity:.95}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto}
+  .prompt{font-size:clamp(16px,3vh,30px);font-weight:700;flex:1;text-align:center}
+  .dots{display:flex;gap:10px;align-items:center}
+  .dot{width:clamp(14px,2.6vh,24px);height:clamp(14px,2.6vh,24px);border-radius:50%;background:#fff;border:3px solid #9fd5cd}
+  .dot.done{background:#2A9D8F;border-color:#2A9D8F}
+  .dot.current{border-color:#F4A261;background:#ffe3c9}
+  button{
+    font:inherit;font-weight:800;color:#264653;background:#F4A261;border:0;border-radius:999px;
+    padding:1.1vh 2.4vw;font-size:clamp(15px,2.8vh,28px);cursor:pointer;
+    box-shadow:0 4px 0 #d9823f;min-height:44px;
+  }
+  button:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #d9823f}
+  button:focus-visible{outline:4px solid #264653;outline-offset:2px}
+  button:disabled{background:#ead9c4;color:#8a9aa0;box-shadow:none;cursor:not-allowed}
+  main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh}
+  .screen{display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;text-align:center}
+  .screen.on{display:flex}
+  .examples{display:flex;gap:3vw}
+  .card{
+    background:#fff;border:6px solid #BFE5E0;border-radius:28px;
+    width:clamp(110px,28vh,260px);height:clamp(110px,28vh,260px);
+    display:flex;align-items:center;justify-content:center;
+    font-size:clamp(80px,21vh,200px);font-weight:700;line-height:1;
+    font-family:"Century Gothic","Futura","Avenir Next","Andika","Comic Sans MS","Nunito","Varela Round",system-ui,sans-serif;
+    box-shadow:0 6px 0 rgba(42,157,143,.2);
+  }
+  .intro-text{font-size:clamp(16px,3.2vh,32px);font-weight:700}
+  .grid{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(8px,1.8vh,20px);
+    width:min(100%,calc((100vh - 36vh) * 2.4));max-width:1300px;
+  }
+  .tile{
+    aspect-ratio:1/1;min-width:64px;min-height:64px;width:100%;
+    background:#fff;border:5px solid #BFE5E0;border-radius:24px;
+    font-family:"Century Gothic","Futura","Avenir Next","Andika","Comic Sans MS","Nunito","Varela Round",system-ui,sans-serif;
+    font-size:clamp(40px,10vh,110px);font-weight:700;color:#264653;line-height:1;
+    display:flex;align-items:center;justify-content:center;padding:0;
+    box-shadow:0 5px 0 rgba(42,157,143,.2);cursor:pointer;
+    transition:background .15s,border-color .15s,transform .1s;
+  }
+  .tile:active:not(.found){transform:scale(.97)}
+  .tile.found{background:#2A9D8F;border-color:#1f7a6f;color:#fff;cursor:default;box-shadow:none}
+  .tile.wrong{background:#f6a38f;border-color:#e76f51}
+  .msg{min-height:5vh;font-size:clamp(18px,3.6vh,36px);font-weight:800;text-align:center}
+  .msg.good{color:#1f7a6f}
+  .msg.try{color:#c4553a}
+  .msg.hidden{visibility:hidden}
+  .actions{display:flex;gap:14px;align-items:center;justify-content:center;flex:0 0 auto}
+  #final h2{font-size:clamp(26px,6vh,60px)}
+  footer{display:flex;gap:14px;justify-content:center;flex:0 0 auto}
+  footer button{background:#fff;border:3px solid #F4A261;box-shadow:0 3px 0 #d9823f}
+  @media (max-height:460px){
+    #app{padding:1vh 2vw;gap:1vh}
+    header{border-radius:20px;padding:.8vh 2vw}
+    header h1{font-size:22px}
+    header p{font-size:13px}
+    button{min-height:38px;padding:.6vh 2vw;font-size:15px}
+    .grid{width:min(100%,calc((100vh - 170px) * 2.3));gap:8px}
+    .tile{font-size:clamp(36px,9vh,60px);border-width:4px;border-radius:16px}
+    .card{width:clamp(100px,26vh,130px);height:clamp(100px,26vh,130px);font-size:clamp(70px,20vh,90px)}
+    .screen{gap:1.4vh}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>The Letter G Hunt</h1>
+    <p>Tap every G and g you can find.</p>
+  </header>
+
+  <div class="bar" id="bar" style="visibility:hidden">
+    <div class="prompt">Find all the G and g</div>
+    <div class="dots" id="dots" aria-label="Round progress"></div>
+  </div>
+
+  <main>
+    <section class="screen on" id="intro">
+      <div class="examples">
+        <div class="card" aria-label="Capital G">G</div>
+        <div class="card" aria-label="Lowercase g">g</div>
+      </div>
+      <div class="intro-text">Find all the G and g</div>
+      <button id="startBtn" type="button">Start the Game</button>
+    </section>
+
+    <section class="screen" id="play">
+      <div class="grid" id="grid"></div>
+      <div class="msg hidden" id="msg" aria-live="polite">&nbsp;</div>
+      <div class="actions">
+        <button id="nextBtn" type="button" disabled>Next Round</button>
+      </div>
+    </section>
+
+    <section class="screen" id="final">
+      <div class="examples">
+        <div class="card">G</div>
+        <div class="card">g</div>
+      </div>
+      <h2>Great job finding G and g today</h2>
+      <button id="againBtn" type="button">Play Again</button>
+    </section>
+  </main>
+
+  <footer>
+    <button id="resetBtn" type="button">Reset</button>
+    <button id="fsBtn" type="button">Full screen</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var DISTRACTORS = ["A","B","C","D","E","F","a","b","c","d","e","f"];
+  var TOTAL = 4;
+  var $ = function(id){return document.getElementById(id);};
+  var intro=$("intro"), play=$("play"), fin=$("final"), grid=$("grid"),
+      msg=$("msg"), nextBtn=$("nextBtn"), dotsEl=$("dots"), bar=$("bar");
+
+  var round = 0, remaining = 0, complete = false, timers = [], gen = 0;
+
+  function later(fn, ms){
+    var t = setTimeout(function(){
+      timers = timers.filter(function(x){return x!==t;});
+      fn();
+    }, ms);
+    timers.push(t);
+  }
+  function clearTimers(){
+    timers.forEach(clearTimeout);
+    timers = [];
+  }
+  function shuffle(a){
+    for (var i=a.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+  function show(which){
+    [intro,play,fin].forEach(function(s){s.classList.remove("on");});
+    which.classList.add("on");
+    bar.style.visibility = which===play ? "visible" : "hidden";
+  }
+  function buildDots(){
+    dotsEl.innerHTML = "";
+    for (var i=0;i<TOTAL;i++){
+      var d = document.createElement("div");
+      d.className = "dot" + (i<round ? " done" : i===round ? " current" : "");
+      dotsEl.appendChild(d);
+    }
+  }
+  function setMsg(text, cls){
+    msg.textContent = text || "\u00a0";
+    msg.className = "msg " + (cls || "hidden");
+  }
+  function makeTargets(){
+    var n = Math.random()<0.5 ? 3 : 4;
+    var list = ["G","g"];
+    while (list.length<n) list.push(Math.random()<0.5 ? "G" : "g");
+    return list;
+  }
+  function startRound(){
+    clearTimers();
+    gen++;
+    complete = false;
+    grid.innerHTML = "";
+    var targets = makeTargets();
+    remaining = targets.length;
+    var letters = targets.concat(shuffle(DISTRACTORS.slice()).slice(0,6));
+    // 3 targets + 6 = 9 tiles, 4 targets + 6 = 10 tiles
+    shuffle(letters);
+    letters.forEach(function(ch){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "tile";
+      b.textContent = ch;
+      b.setAttribute("data-t", (ch==="G"||ch==="g") ? "1" : "0");
+      b.setAttribute("aria-label", "Letter " + ch);
+      grid.appendChild(b);
+    });
+    nextBtn.disabled = true;
+    nextBtn.textContent = round===TOTAL-1 ? "Finish" : "Next Round";
+    setMsg("", "hidden");
+    buildDots();
+    show(play);
+  }
+  function startGame(){
+    round = 0;
+    startRound();
+  }
+  function reset(){
+    clearTimers();
+    gen++;
+    complete = false;
+    round = 0;
+    remaining = 0;
+    grid.innerHTML = "";
+    setMsg("", "hidden");
+    nextBtn.disabled = true;
+    show(intro);
+  }
+
+  grid.addEventListener("click", function(e){
+    var tile = e.target.closest ? e.target.closest(".tile") : null;
+    if (!tile || !grid.contains(tile) || complete) return;
+    if (tile.classList.contains("found")) return;
+    if (tile.getAttribute("data-t")==="1"){
+      tile.classList.remove("wrong");
+      tile.classList.add("found");
+      tile.setAttribute("aria-pressed","true");
+      remaining--;
+      if (remaining<=0){
+        complete = true;
+        setMsg("You found them all", "good");
+        nextBtn.disabled = false;
+        var d = dotsEl.children[round];
+        if (d) d.className = "dot done";
+      } else {
+        setMsg("", "hidden");
+      }
+    } else {
+      if (tile.classList.contains("wrong")) return;
+      tile.classList.add("wrong");
+      setMsg("Try again", "try");
+      var g = gen;
+      later(function(){
+        if (g!==gen) return;
+        tile.classList.remove("wrong");
+        if (!complete) setMsg("", "hidden");
+      }, 800);
+    }
+  });
+
+  nextBtn.addEventListener("click", function(){
+    if (!complete || nextBtn.disabled) return;
+    nextBtn.disabled = true;
+    complete = false;
+    round++;
+    if (round>=TOTAL){
+      clearTimers();
+      gen++;
+      buildDotsFinal();
+      show(fin);
+    } else {
+      startRound();
+    }
+  });
+  function buildDotsFinal(){
+    round = TOTAL;
+    buildDots();
+  }
+
+  $("startBtn").addEventListener("click", startGame);
+  $("againBtn").addEventListener("click", startGame);
+  $("resetBtn").addEventListener("click", reset);
+
+  $("fsBtn").addEventListener("click", function(){
+    var el = document.documentElement;
+    try{
+      if (document.fullscreenElement || document.webkitFullscreenElement){
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else {
+        var req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+      }
+    }catch(err){}
+  });
+
+  buildDots();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>K2 Mooncake Math Manipulatives</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #fff;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: #2b2b2b;
+  }
+  .page {
+    width: 210mm;
+    height: 297mm;
+    padding: 12mm;
+    position: relative;
+    background: #fffdf7;
+    overflow: hidden;
+    break-after: page;
+    page-break-after: always;
+  }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+
+  .page-title {
+    font-size: 9pt;
+    color: #a3a3a3;
+    text-align: center;
+    margin-bottom: 4mm;
+    letter-spacing: 0.5px;
+  }
+
+  /* ---------- PAGE 1 : counters ---------- */
+  .counter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 40mm);
+    grid-template-rows: repeat(5, 40mm);
+    column-gap: 5mm;
+    row-gap: 5mm;
+    justify-content: center;
+    align-content: center;
+    height: calc(100% - 12mm);
+  }
+  .counter-cell {
+    width: 40mm;
+    height: 40mm;
+    border: 0.5pt dashed #c9a34e;
+    border-radius: 4mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .counter-cell img {
+    width: 34mm;
+    height: 34mm;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* ---------- PAGE 2 : number & operation cards ---------- */
+  .card-set {
+    display: grid;
+    grid-template-columns: repeat(4, 40mm);
+    grid-template-rows: repeat(2, 38mm);
+    column-gap: 4.5mm;
+    row-gap: 4.5mm;
+    justify-content: center;
+  }
+  .card {
+    width: 40mm;
+    height: 38mm;
+    border-radius: 3mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .card.gold {
+    border: 0.6pt dashed #b8860b;
+    color: #a5730f;
+    background: #fffaf0;
+  }
+  .card.blue {
+    border: 0.6pt dashed #1e3a8a;
+    color: #1e3a8a;
+    background: #f4f7ff;
+  }
+  .card .num { font-size: 20mm; }
+  .card .op { font-size: 18mm; }
+  .set-divider {
+    border-top: 0.5pt dashed #b7b7b7;
+    margin: 6mm 0;
+    width: 100%;
+  }
+  .page2-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: calc(100% - 12mm);
+  }
+
+  /* ---------- PAGE 3 : counting mats ---------- */
+  .mat {
+    height: 128mm;
+    border: none;
+    padding: 3mm 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .mat-cut-line {
+    border-top: 0.5pt dashed #b7b7b7;
+    width: 100%;
+    margin: 0;
+  }
+  .zone-label {
+    font-size: 9pt;
+    font-weight: 700;
+    color: #6b6b6b;
+    margin-bottom: 1.5mm;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .start-zone {
+    height: 46mm;
+    border: 0.7pt dashed #c9a34e;
+    border-radius: 3mm;
+    background: #fffaf0;
+    margin-bottom: 3mm;
+  }
+  .takeaway-zone {
+    height: 24mm;
+    width: 90mm;
+    border: 0.7pt dashed #1e3a8a;
+    border-radius: 3mm;
+    background: #f4f7ff;
+    margin-bottom: 3mm;
+  }
+  .mat-arrow {
+    text-align: center;
+    font-size: 14pt;
+    color: #9a9a9a;
+    margin: -1mm 0 2mm 0;
+  }
+  .equation-row {
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+  }
+  .eq-box {
+    width: 16mm;
+    height: 16mm;
+    border: 0.8pt dashed #6b6b6b;
+    border-radius: 2mm;
+    background: #fff;
+  }
+  .eq-symbol {
+    font-size: 12mm;
+    font-weight: 700;
+    color: #2b2b2b;
+    width: 8mm;
+    text-align: center;
+  }
+  .eq-label {
+    margin-left: 4mm;
+    font-size: 8.5pt;
+    color: #6b6b6b;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+  <!-- PAGE 1 -->
+  <div class="page">
+    <div class="page-title">K2 Mid-Autumn Math — Mooncake Counters (Page 1 of 3)</div>
+    <div class="counter-grid">
+      <!-- 20 identical counters, 4x5 -->
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+      <div class="counter-cell"><img src="assets/mooncake_counter.png" alt="mooncake counter"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="page">
+    <div class="page-title">K2 Mid-Autumn Math — Number &amp; Operation Cards (Page 2 of 3)</div>
+    <div class="page2-body">
+      <div class="card-set">
+        <div class="card gold"><span class="num">1</span></div>
+        <div class="card gold"><span class="num">2</span></div>
+        <div class="card gold"><span class="num">3</span></div>
+        <div class="card gold"><span class="num">4</span></div>
+        <div class="card gold"><span class="num">5</span></div>
+        <div class="card gold"><span class="op">+</span></div>
+        <div class="card gold"><span class="op">&minus;</span></div>
+        <div class="card gold"><span class="op">=</span></div>
+      </div>
+      <div class="set-divider"></div>
+      <div class="card-set">
+        <div class="card blue"><span class="num">1</span></div>
+        <div class="card blue"><span class="num">2</span></div>
+        <div class="card blue"><span class="num">3</span></div>
+        <div class="card blue"><span class="num">4</span></div>
+        <div class="card blue"><span class="num">5</span></div>
+        <div class="card blue"><span class="op">+</span></div>
+        <div class="card blue"><span class="op">&minus;</span></div>
+        <div class="card blue"><span class="op">=</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div class="page">
+    <div class="page-title">K2 Mid-Autumn Math — Counting Mats (Page 3 of 3)</div>
+
+    <div class="mat">
+      <div class="zone-label">Start with</div>
+      <div class="start-zone"></div>
+      <div class="mat-arrow">&darr;</div>
+      <div class="zone-label">Take away</div>
+      <div class="takeaway-zone"></div>
+      <div class="equation-row">
+        <div class="eq-box"></div>
+        <div class="eq-symbol">&minus;</div>
+        <div class="eq-box"></div>
+        <div class="eq-symbol">=</div>
+        <div class="eq-box"></div>
+        <div class="eq-label">How many are left?</div>
+      </div>
+    </div>
+
+    <div class="mat-cut-line"></div>
+
+    <div class="mat">
+      <div class="zone-label">Start with</div>
+      <div class="start-zone"></div>
+      <div class="mat-arrow">&darr;</div>
+      <div class="zone-label">Take away</div>
+      <div class="takeaway-zone"></div>
+      <div class="equation-row">
+        <div class="eq-box"></div>
+        <div class="eq-symbol">&minus;</div>
+        <div class="eq-box"></div>
+        <div class="eq-symbol">=</div>
+        <div class="eq-box"></div>
+        <div class="eq-label">How many are left?</div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

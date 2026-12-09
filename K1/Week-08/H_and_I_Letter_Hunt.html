@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H and I Letter Hunt</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden}
+  body{
+    background:#FFF8EC;color:#264653;
+    font-family:"Nunito","Varela Round","SF Pro Rounded","Arial Rounded MT Bold","Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  }
+  #app{height:100vh;height:100dvh;width:100%;display:flex;flex-direction:column;padding:1.6vh 2vw;gap:1.6vh}
+  header{
+    background:#2A9D8F;color:#fff;border-radius:28px;text-align:center;
+    padding:1.4vh 2vw;flex:0 0 auto;box-shadow:0 4px 0 rgba(38,70,83,.18);
+  }
+  header h1{font-size:clamp(24px,5vh,52px);line-height:1.1;letter-spacing:.5px}
+  header p{font-size:clamp(14px,2.6vh,26px);margin-top:.4vh;opacity:.95}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto}
+  .prompt{font-size:clamp(16px,3vh,30px);font-weight:700;flex:1;text-align:center}
+  .mini{
+    background:#fff;border:4px solid #BFE5E0;border-radius:18px;width:clamp(48px,6.5vh,72px);height:clamp(48px,6.5vh,72px);
+    display:flex;align-items:center;justify-content:center;font-size:clamp(32px,4.6vh,52px);font-weight:700;line-height:1;
+    box-shadow:0 4px 0 rgba(42,157,143,.2);flex:0 0 auto;
+  }
+  .dots{display:flex;gap:10px;align-items:center;min-width:clamp(48px,6.5vh,72px);justify-content:flex-end}
+  .dot{width:clamp(14px,2.6vh,24px);height:clamp(14px,2.6vh,24px);border-radius:50%;background:#fff;border:3px solid #9fd5cd}
+  .dot.done{background:#2A9D8F;border-color:#2A9D8F}
+  .dot.current{border-color:#F4A261;background:#ffe3c9}
+  button{
+    font:inherit;font-weight:800;color:#264653;background:#F4A261;border:0;border-radius:999px;
+    padding:1.1vh 2.4vw;font-size:clamp(15px,2.8vh,28px);cursor:pointer;
+    box-shadow:0 4px 0 #d9823f;min-height:48px;
+  }
+  button:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #d9823f}
+  button:focus-visible{outline:4px solid #264653;outline-offset:2px}
+  button:disabled{background:#ead9c4;color:#8a9aa0;box-shadow:none;cursor:not-allowed}
+  main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh}
+  .screen{display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;text-align:center}
+  .screen.on{display:flex}
+  .examples{display:flex;gap:3vw}
+  .card{
+    background:#fff;border:6px solid #BFE5E0;border-radius:28px;
+    width:clamp(110px,28vh,260px);height:clamp(110px,28vh,260px);
+    display:flex;align-items:center;justify-content:center;
+    font-size:clamp(80px,21vh,200px);font-weight:700;line-height:1;
+    font-family:"Century Gothic","Futura","Avenir Next","Andika","Comic Sans MS","Nunito","Varela Round",system-ui,sans-serif;
+    box-shadow:0 6px 0 rgba(42,157,143,.2);
+  }
+  .mini{font-family:"Century Gothic","Futura","Avenir Next","Andika","Comic Sans MS","Nunito","Varela Round",system-ui,sans-serif}
+  .intro-text{font-size:clamp(16px,3.2vh,32px);font-weight:700}
+  /* choice screen: a big letter card with a pill under it, one tap target each */
+  .choices{display:flex;gap:5vw}
+  .choice{background:none;box-shadow:none;border-radius:32px;padding:1vh 1.4vw;color:#264653;display:flex;flex-direction:column;align-items:center;gap:2vh;min-height:48px}
+  .choice:active:not(:disabled){transform:scale(.98);box-shadow:none}
+  .choice .pill{background:#F4A261;border-radius:999px;padding:1.1vh 2.4vw;box-shadow:0 4px 0 #d9823f;font-size:clamp(15px,2.8vh,28px)}
+  .grid{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(8px,1.8vh,20px);
+    width:min(100%,calc((100vh - 47vh) * 2.35));max-width:1300px;
+  }
+  .tile{
+    aspect-ratio:1/1;min-width:64px;min-height:64px;width:100%;
+    background:#fff;border:5px solid #BFE5E0;border-radius:24px;
+    font-family:"Century Gothic","Futura","Avenir Next","Andika","Comic Sans MS","Nunito","Varela Round",system-ui,sans-serif;
+    font-size:clamp(40px,10vh,110px);font-weight:700;color:#264653;line-height:1;
+    display:flex;align-items:center;justify-content:center;padding:0;
+    box-shadow:0 5px 0 rgba(42,157,143,.2);cursor:pointer;
+    transition:background .15s,border-color .15s,transform .1s;
+  }
+  .tile:active:not(.found){transform:scale(.97)}
+  .tile.found{background:#2A9D8F;border-color:#1f7a6f;color:#fff;cursor:default;box-shadow:none}
+  .tile.wrong{background:#f6a38f;border-color:#e76f51}
+  /* capital I drawn with top and bottom bars (system fonts often omit them); bars follow the text colour */
+  .ib{display:inline-block;position:relative;width:.5em;height:.72em;flex:0 0 auto}
+  .ib i{position:absolute;background:currentColor;border-radius:.02em}
+  .ib i:nth-child(1){left:.17em;top:0;width:.16em;height:100%}
+  .ib i:nth-child(2){left:0;top:0;width:.5em;height:.13em}
+  .ib i:nth-child(3){left:0;bottom:0;width:.5em;height:.13em}
+  .msg{min-height:5vh;font-size:clamp(18px,3.6vh,36px);font-weight:800;text-align:center}
+  .msg.good{color:#1f7a6f}
+  .msg.try{color:#c4553a}
+  .msg.hidden{visibility:hidden}
+  .actions{display:flex;gap:14px;align-items:center;justify-content:center;flex:0 0 auto}
+  #final h2{font-size:clamp(26px,6vh,60px)}
+  #final .card{animation:hop .6s ease-out 2}
+  .conf{position:absolute;top:0;width:1.4vh;height:1.4vh;border-radius:50%;animation:fall 1.8s ease-in 1 both}
+  @keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-3vh)}}
+  @keyframes fall{0%{transform:translateY(-4vh);opacity:1}100%{transform:translateY(60vh);opacity:0}}
+  footer{display:flex;gap:14px;justify-content:center;flex:0 0 auto}
+  footer button{background:#fff;border:3px solid #F4A261;box-shadow:0 3px 0 #d9823f}
+  footer button.hide{display:none}
+  main{position:relative}
+  @media (prefers-reduced-motion:reduce){#final .card,.conf{animation:none}.conf{display:none}}
+  @media (max-height:460px){
+    #app{padding:1vh 2vw;gap:1vh}
+    header{border-radius:20px;padding:.8vh 2vw}
+    header h1{font-size:22px}
+    header p{font-size:13px}
+    button{min-height:48px;padding:.6vh 2vw;font-size:15px}
+    .grid{width:min(100%,calc((100vh - 170px) * 2.3));gap:8px}
+    .tile{font-size:clamp(36px,9vh,60px);border-width:4px;border-radius:16px}
+    .card{width:clamp(100px,26vh,130px);height:clamp(100px,26vh,130px);font-size:clamp(70px,20vh,90px)}
+    .screen{gap:1.4vh}
+  }
+</style>
+</head>
+<body>
+<div id="app" data-screen="home" data-target="">
+  <header>
+    <h1 id="hTitle">H and I Letter Hunt</h1>
+    <p id="hSub">Choose a letter to hunt.</p>
+  </header>
+
+  <div class="bar" id="bar" style="visibility:hidden">
+    <div class="mini" id="miniCard" aria-hidden="true"></div>
+    <div class="prompt" id="prompt">Find all the H</div>
+    <div class="dots" id="dots" aria-label="Round progress"></div>
+  </div>
+
+  <main>
+    <section class="screen on" id="home">
+      <div class="choices">
+        <button class="choice" id="pickH" type="button" aria-label="Hunt H"><span class="card">H</span><span class="pill">Hunt H</span></button>
+        <button class="choice" id="pickI" type="button" aria-label="Hunt I"><span class="card" id="cardI"></span><span class="pill">Hunt I</span></button>
+      </div>
+    </section>
+
+    <section class="screen" id="intro">
+      <div class="examples"><div class="card" id="introCard"></div></div>
+      <div class="intro-text" id="introText">Find all the H</div>
+      <button id="startBtn" type="button">Start the Game</button>
+    </section>
+
+    <section class="screen" id="play">
+      <div class="grid" id="grid"></div>
+      <div class="msg hidden" id="msg" aria-live="polite">&nbsp;</div>
+      <div class="actions">
+        <button id="nextBtn" type="button" disabled>Next Round</button>
+      </div>
+    </section>
+
+    <section class="screen" id="final">
+      <div class="examples"><div class="card" id="finalCard"></div></div>
+      <h2 id="finalText">Great job finding H today</h2>
+      <button id="againBtn" type="button">Play Again</button>
+    </section>
+  </main>
+
+  <footer>
+    <button id="homeBtn" type="button" class="hide">Home</button>
+    <button id="resetBtn" type="button" class="hide">Reset</button>
+    <button id="fsBtn" type="button">Full screen</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var ALL = ["A","B","C","D","E","F","G","H","I"];
+  var TOTAL = 4;
+  var $ = function(id){return document.getElementById(id);};
+  var app=$("app"), home=$("home"), intro=$("intro"), play=$("play"), fin=$("final"), grid=$("grid"),
+      msg=$("msg"), nextBtn=$("nextBtn"), dotsEl=$("dots"), bar=$("bar");
+
+  var target = "H", round = 0, remaining = 0, complete = false, timers = [], gen = 0;
+
+  function letterHTML(ch){
+    // capital I gets top and bottom bars; every other letter is plain text
+    return ch === "I" ? '<span class="ib" role="img" aria-label="I"><i></i><i></i><i></i></span>' : ch;
+  }
+  function later(fn, ms){
+    var t = setTimeout(function(){
+      timers = timers.filter(function(x){return x!==t;});
+      fn();
+    }, ms);
+    timers.push(t);
+  }
+  function clearTimers(){
+    timers.forEach(clearTimeout);
+    timers = [];
+  }
+  function shuffle(a){
+    for (var i=a.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+  function show(which, name){
+    [home,intro,play,fin].forEach(function(s){s.classList.remove("on");});
+    which.classList.add("on");
+    app.setAttribute("data-screen", name);
+    bar.style.visibility = which===play ? "visible" : "hidden";
+    $("homeBtn").className = which===home ? "hide" : "";
+    $("resetBtn").className = which===home ? "hide" : "";
+  }
+  function buildDots(){
+    dotsEl.innerHTML = "";
+    for (var i=0;i<TOTAL;i++){
+      var d = document.createElement("div");
+      d.className = "dot" + (i<round ? " done" : i===round ? " current" : "");
+      dotsEl.appendChild(d);
+    }
+  }
+  function setMsg(text, cls){
+    msg.textContent = text || " ";
+    msg.className = "msg " + (cls || "hidden");
+  }
+  function makeTargets(){
+    var n = Math.random()<0.5 ? 3 : 4, list = [];
+    while (list.length<n) list.push(target);
+    return list;
+  }
+  function startRound(){
+    clearTimers();
+    gen++;
+    complete = false;
+    grid.innerHTML = "";
+    var targets = makeTargets();
+    remaining = targets.length;
+    var pool = ALL.filter(function(c){return c!==target;});          // 8 uppercase distractors, target excluded
+    var letters = targets.concat(shuffle(pool).slice(0,6));           // 3 targets + 6 = 9 tiles, 4 + 6 = 10 tiles
+    shuffle(letters);
+    letters.forEach(function(ch){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "tile";
+      b.innerHTML = letterHTML(ch);
+      b.setAttribute("data-ch", ch);
+      b.setAttribute("data-t", ch===target ? "1" : "0");
+      b.setAttribute("aria-label", "Letter " + ch);
+      grid.appendChild(b);
+    });
+    nextBtn.disabled = true;
+    nextBtn.textContent = round===TOTAL-1 ? "Finish" : "Next Round";
+    setMsg("", "hidden");
+    buildDots();
+    show(play, "play");
+  }
+  function startGame(){
+    round = 0;
+    startRound();
+  }
+  function showIntro(){
+    clearTimers();
+    gen++;
+    complete = false;
+    round = 0;
+    remaining = 0;
+    grid.innerHTML = "";
+    setMsg("", "hidden");
+    nextBtn.disabled = true;
+    buildDots();
+    show(intro, "intro");
+  }
+  function pick(ch){
+    target = ch;
+    app.setAttribute("data-target", ch);
+    $("hSub").textContent = "Tap every " + ch + " you can find.";
+    $("miniCard").innerHTML = letterHTML(ch);
+    $("prompt").textContent = "Find all the " + ch;
+    $("introCard").innerHTML = letterHTML(ch);
+    $("finalCard").innerHTML = letterHTML(ch);
+    $("introText").textContent = "Find all the " + ch;
+    $("finalText").textContent = "Great job finding " + ch + " today";
+    showIntro();
+  }
+  function goHome(){
+    clearTimers();
+    gen++;
+    complete = false;
+    round = 0;
+    remaining = 0;
+    grid.innerHTML = "";
+    setMsg("", "hidden");
+    nextBtn.disabled = true;
+    app.setAttribute("data-target", "");
+    $("hSub").textContent = "Choose a letter to hunt.";
+    show(home, "home");
+  }
+  function confetti(){
+    var c = ["#2A9D8F","#F4A261","#E9C46A","#BFE5E0"], h = "";
+    for (var i=0;i<14;i++){
+      h += '<span class="conf" style="left:'+(5+i*6.6)+'%;background:'+c[i%4]+';animation-delay:'+((i%5)*0.12)+'s"></span>';
+    }
+    var box = $("confBox");
+    if (!box){ box = document.createElement("div"); box.id = "confBox"; box.style.cssText = "position:absolute;left:0;right:0;top:0;height:100%;pointer-events:none;overflow:hidden"; fin.appendChild(box); }
+    box.innerHTML = h;
+  }
+
+  grid.addEventListener("click", function(e){
+    var tile = e.target.closest ? e.target.closest(".tile") : null;
+    if (!tile || !grid.contains(tile) || complete) return;
+    if (tile.classList.contains("found")) return;                     // a found letter never counts twice
+    if (tile.getAttribute("data-t")==="1"){
+      tile.classList.remove("wrong");
+      tile.classList.add("found");
+      tile.setAttribute("aria-pressed","true");
+      remaining--;
+      if (remaining<=0){
+        complete = true;
+        setMsg("You found them all", "good");
+        nextBtn.disabled = false;
+        var d = dotsEl.children[round];
+        if (d) d.className = "dot done";
+      } else {
+        setMsg("", "hidden");
+      }
+    } else {
+      if (tile.classList.contains("wrong")) return;
+      tile.classList.add("wrong");
+      setMsg("Try again", "try");
+      var g = gen;
+      later(function(){
+        if (g!==gen) return;
+        tile.classList.remove("wrong");
+        if (!complete) setMsg("", "hidden");
+      }, 800);
+    }
+  });
+
+  nextBtn.addEventListener("click", function(){
+    if (!complete || nextBtn.disabled) return;
+    nextBtn.disabled = true;
+    complete = false;
+    round++;
+    if (round>=TOTAL){
+      clearTimers();
+      gen++;
+      buildDots();
+      confetti();
+      show(fin, "final");
+    } else {
+      startRound();
+    }
+  });
+
+  $("pickH").addEventListener("click", function(){ pick("H"); });
+  $("pickI").addEventListener("click", function(){ pick("I"); });
+  $("startBtn").addEventListener("click", startGame);
+  $("againBtn").addEventListener("click", startGame);
+  $("resetBtn").addEventListener("click", showIntro);
+  $("homeBtn").addEventListener("click", goHome);
+  $("cardI").innerHTML = letterHTML("I");
+
+  $("fsBtn").addEventListener("click", function(){
+    var el = document.documentElement;
+    try{
+      if (document.fullscreenElement || document.webkitFullscreenElement){
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else {
+        var req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) { var p = req.call(el); if (p && p.catch) p.catch(function(){}); }
+      }
+    }catch(err){}
+  });
+
+  buildDots();
+})();
+</script>
+</body>
+</html>

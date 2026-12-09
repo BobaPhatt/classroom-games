@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nessie Crosses the Loch | K1-2 UK</title>
+<style>
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: #102d3e; color: #fff; font-family: Arial, sans-serif; }
+.stage { position: relative; height: 100%; min-height: 330px; overflow: hidden; }
+.landscape { position: absolute; width: 100%; height: 100%; }
+header { position: absolute; top: 4%; left: 0; width: 100%; text-align: center; color: #102d3e; }
+.eyebrow { font-size: 2.7vh; letter-spacing: .16em; font-weight: bold; }
+h1 { margin: .05em 0 0; font-size: 8.6vh; }
+ .lake-game { position:absolute; top:27%; left:4%; width:92%; height:45%; }
+.action-row { position:absolute; left:0; width:100%; bottom:15%; text-align:center; }
+.action-row button { cursor:pointer; width:27%; margin:0 1%; border:3px solid #c2eeec; border-radius:14px; background:#10384c; color:white; font:bold 5vh Arial,sans-serif; padding:.22em; }
+.action-row button:focus, .action-row button:hover { outline:3px solid #ffdc74; }
+.action-row button span { display:block; font-size:3vh; color:#ffdc74; }
+footer { position: absolute; bottom: 2.4%; left: 0; width: 100%; text-align: center; }
+footer button { background: #123749; border: 2px solid #b9e9e8; border-radius: 12px; color: white; font: bold 2.5vh Arial, sans-serif; min-height: 5.8vh; padding: .35em .8em; margin: 0 .22em; cursor: pointer; }
+footer button:focus, footer button:hover { background: #fff3b6; color: #102d3e; outline: 0; }
+footer .primary { background: #ffdc74; color: #102d3e; border-color: #ffdc74; }
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+<svg class="landscape" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x2="0%" y2="100%"><stop stop-color="#d1f4f4"/><stop offset="1" stop-color="#f8edbf"/></linearGradient>
+    <linearGradient id="water" x2="0%" y2="100%"><stop stop-color="#318fa1"/><stop offset="1" stop-color="#18566f"/></linearGradient>
+    <g id="nessie">
+      <path d="M33 130 Q58 84 94 113 Q111 117 129 100 L140 64 Q146 22 184 23 Q216 24 218 44 Q223 66 185 67 L178 110 Q175 132 154 142 Z" fill="#80ce70" stroke="#17483d" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M129 124 Q153 125 158 104 L168 66 Q178 72 185 67 L178 110 Q175 132 154 142 L97 141 Z" fill="#f3dd82"/>
+      <circle cx="189" cy="41" r="8" fill="#fff"/><circle cx="191" cy="41" r="4" fill="#173b38"/>
+      <circle cx="210" cy="44" r="2.2" fill="#17483d"/>
+      <path d="M188 56 Q198 63 209 55" fill="none" stroke="#17483d" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M64 119 l8 -3 m13 8 l7 -2" stroke="#41985e" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1280v320H0z"/>
+  <path fill="#9bb9a3" d="M0 310V220Q112 157 231 204T450 216Q528 202 606 238Q727 237 816 183Q915 139 1010 198T1280 190V320Z"/>
+  <path fill="#58877c" d="M0 310V248Q85 204 165 239T350 268Q435 240 524 275Q667 301 785 262T1003 251Q1131 261 1280 222V320Z"/>
+  <path fill="url(#water)" d="M0 303h1280v417H0z"/>
+  <path d="M28 380h134m235 -34h100m210 34h151m171 -31h124M14 531h84m295 33h101m256 -19h114m277 4h100M103 643h149m294 -30h175m265 28h142" stroke="#b7e8e7" stroke-width="5" stroke-linecap="round" opacity=".4"/>
+  <path d="M0 690Q247 660 460 690T907 688T1280 674V720H0Z" fill="#144659"/>
+</svg>
+<header>
+  <div class="eyebrow">SCOTLAND · LOCH NESS</div>
+  <h1 id="message" aria-live="polite">Help Nessie cross!</h1>
+</header>
+<svg class="lake-game" viewBox="0 0 1000 270" aria-hidden="true">
+  <path d="M125 208H875" stroke="#bce6e2" stroke-width="7" stroke-dasharray="9 18" stroke-linecap="round"/>
+  <g id="open-water">
+    <path d="M420 150q18-22 36 0t36 0t36 0t36 0M455 183q18-22 36 0t36 0t36 0" fill="none" stroke="#def9f8" stroke-width="9" stroke-linecap="round"/>
+  </g>
+  <g id="log" visibility="hidden">
+    <path d="M590 147l162 20-5 47-163-21z" fill="#845230" stroke="#442e24" stroke-width="5"/>
+    <ellipse cx="748" cy="190" rx="18" ry="24" fill="#d9aa6e" stroke="#442e24" stroke-width="5"/>
+    <path d="M621 152l17-30 25-7m-28 53l68 10" fill="none" stroke="#60402b" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <g id="shore" visibility="hidden">
+    <path d="M845 208q25-58 155-70v98H845z" fill="#78a950"/>
+    <path d="M920 164v-87l65 18-65 19" fill="#ffdc74" stroke="#284c42" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+  <g id="swimmer" transform="translate(10 68)">
+    <ellipse cx="125" cy="145" rx="100" ry="11" fill="#1a6174"/>
+    <use href="#nessie" xlink:href="#nessie"></use>
+  </g>
+  <g id="bubbles" visibility="hidden" fill="none" stroke="#d9fcfc" stroke-width="5">
+    <circle cx="707" cy="227" r="9"/><circle cx="729" cy="212" r="6"/><circle cx="738" cy="234" r="5"/>
+  </g>
+</svg>
+<div class="action-row">
+  <button type="button" id="swim"><span>≈ ≈ ≈</span>Swim</button>
+  <button type="button" id="dive"><span>↓ ↓ ↓</span>Dive</button>
+  <button type="button" id="pop"><span>↑ ↑ ↑</span>Pop up</button>
+</div>
+<footer>
+  <button type="button" id="next" class="primary">Next scene</button>
+  <button type="button" id="full">Full screen</button>
+</footer>
+<script>
+(function () {
+  'use strict';
+  var message = document.getElementById('message');
+  var next = document.getElementById('next');
+  var swimmer = document.getElementById('swimmer');
+  var bubbles = document.getElementById('bubbles');
+  var scenes = [
+    { art: 'open-water', action: 'swim', prompt: 'Across the water!', cue: 'Swim, Nessie!', retry: 'Open water! Arms out and swim.', before: 'translate(10 68)', after: 'translate(310 68)' },
+    { art: 'log', action: 'dive', prompt: 'A log! Go under!', cue: 'Dive, Nessie!', retry: 'Under the log! Crouch down.', before: 'translate(310 68)', after: 'translate(590 68)' },
+    { art: 'shore', action: 'pop', prompt: 'We made it! Come up!', cue: 'Hello, Nessie!', retry: 'Up to say hello! Reach up.', before: 'translate(590 68)', after: 'translate(685 43)' }
+  ];
+  var index = 0;
+  var solved = false;
+
+  function show(element, visible) {
+    element.setAttribute('visibility', visible ? 'visible' : 'hidden');
+  }
+
+  function drawScene() {
+    solved = false;
+    var current = scenes[index];
+    for (var i = 0; i < scenes.length; i++) {
+      show(document.getElementById(scenes[i].art), i === index);
+    }
+    swimmer.setAttribute('transform', current.before);
+    show(swimmer, index !== 2);
+    show(bubbles, index === 2);
+    message.textContent = current.prompt;
+    next.disabled = true;
+    next.textContent = 'Next scene';
+  }
+
+  function choose(action) {
+    if (solved) { return; }
+    var current = scenes[index];
+    if (action !== current.action) {
+      message.textContent = current.retry;
+      return;
+    }
+    solved = true;
+    swimmer.setAttribute('transform', current.after);
+    show(swimmer, action !== 'dive');
+    show(bubbles, action === 'dive');
+    message.textContent = current.cue;
+    next.disabled = false;
+    next.textContent = index === scenes.length - 1 ? 'Play again' : 'Next scene';
+  }
+
+  var keys = ['swim', 'dive', 'pop'];
+  for (var j = 0; j < keys.length; j++) {
+    document.getElementById(keys[j]).onclick = function () { choose(this.id); };
+  }
+  next.onclick = function () {
+    if (!solved) { return; }
+    index = (index + 1) % scenes.length;
+    drawScene();
+  };
+  document.getElementById('full').onclick = function () {
+    var root = document.documentElement;
+    var request = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
+    var leave = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement) {
+      if (leave) { leave.call(document); }
+    } else if (request) {
+      request.call(root);
+    }
+  };
+  document.addEventListener('keydown', function (event) {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) { return; }
+    if (event.key === '1' || event.key === '2' || event.key === '3') {
+      choose(keys[Number(event.key) - 1]);
+    } else if (event.key === 'Enter' && solved && document.activeElement.id !== 'full') {
+      event.preventDefault();
+      next.click();
+    }
+  });
+  drawScene();
+}());
+</script>
+</body>
+</html>
