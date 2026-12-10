@@ -1,6 +1,7 @@
 """Rebuild index.html from the game files in the class folders.
 
 Run from this folder after adding or renaming games:
+    python3 make_thumbs.py   (makes previews for new games)
     python3 make_index.py
 """
 import html
@@ -24,6 +25,19 @@ def title_of(path):
 
 def nice_name(fname):
     return os.path.splitext(fname)[0].replace("_", " ").replace("-", " ")
+
+
+def thumb_of(href):
+    t = "thumbs/" + os.path.splitext(href)[0] + ".webp"
+    return t if os.path.exists(os.path.join(HERE, t)) else ""
+
+
+def card(name, title, href):
+    t = thumb_of(href)
+    img = (f'<img class="thumb" src="{html.escape(t)}" alt="" loading="lazy" width="480" height="270">'
+           if t else '<span class="thumb none"></span>')
+    return (f'<a class="card" href="{html.escape(href)}">{img}<span class="text"><span class="name">{html.escape(name)}</span>'
+            f'<span class="sub">{html.escape(title)}</span></span></a>')
 
 
 def section_label(rel):
@@ -79,11 +93,7 @@ def build(data):
         )
         secs = []
         for key, games in sections:
-            cards = "".join(
-                f'<a class="card" href="{html.escape(href)}"><span class="name">{html.escape(name)}</span>'
-                f'<span class="sub">{html.escape(title)}</span></a>'
-                for name, title, href in games
-            )
+            cards = "".join(card(name, title, href) for name, title, href in games)
             secs.append(f'<section><h2>{html.escape(section_label(key))}</h2><div class="grid">{cards}</div></section>')
         panels.append(f'<div class="panel" data-cls="{cls}"{"" if i == 0 else " hidden"}>{"".join(secs)}</div>')
     return TEMPLATE.replace("%TABS%", "".join(tabs)).replace("%PANELS%", "".join(panels))
@@ -112,8 +122,11 @@ nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid
 .count{font-weight:400;opacity:.75;font-size:15px}
 main{max-width:1100px;margin:0 auto;padding:8px 16px 48px}
 h2{font-size:20px;margin:28px 0 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.card{display:flex;flex-direction:column;gap:4px;padding:16px;min-height:88px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;text-decoration:none;transition:background .15s,border-color .15s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;text-decoration:none;transition:background .15s,border-color .15s,transform .15s}
+.card:hover{transform:translateY(-2px)}
+.thumb{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid var(--line);background:var(--line)}
+.text{display:flex;flex-direction:column;gap:4px;padding:12px 14px 14px}
 .card:hover,.card:focus-visible{background:var(--hover);border-color:var(--accent);outline:none}
 .name{font-weight:650;font-size:17px}
 .sub{color:var(--muted);font-size:14px}
