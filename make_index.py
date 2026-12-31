@@ -7,9 +7,11 @@ Run from this folder after adding or renaming games:
 import html
 import os
 import re
+import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLASSES = ["Nursery", "Pre-K", "K1", "K2", "K3"]
+INTERNATIONAL_MONTH_WEEK = 12  # it filled Weeks 10 to 12
 
 
 def title_of(path):
@@ -50,16 +52,33 @@ def section_label(rel):
 
 
 def section_key(rel):
+    """Newest week first."""
     parts = rel.split("/")
     if parts[0].startswith("Week-"):
-        return (0, int(parts[0][5:]), "")
+        return (0, -int(parts[0][5:]), "")
     if parts[0] == "International-Month":
-        return (1, 0, parts[1])
-    return (2, 0, parts[0])
+        return (0, -INTERNATIONAL_MONTH_WEEK, parts[1])
+    return (1, 0, parts[0])
+
+
+def added_times():
+    """When each game was first committed, so the newest can be listed first."""
+    out = subprocess.run(
+        ["git", "-c", "core.quotePath=false", "log", "--no-renames", "--diff-filter=A",
+         "--name-only", "--format=@%ct"],
+        cwd=HERE, capture_output=True, text=True, check=True).stdout
+    times, when = {}, 0
+    for line in out.splitlines():
+        if line.startswith("@"):
+            when = int(line[1:])
+        elif line:
+            times.setdefault(line, when)
+    return times
 
 
 def collect():
     data = {}
+    added = added_times()
     for cls in CLASSES:
         base = os.path.join(HERE, cls)
         if not os.path.isdir(base):
@@ -78,6 +97,9 @@ def collect():
                 sections.setdefault(rel_in_class.split("/")[0] if not rel_in_class.startswith("International-Month") else "/".join(rel_in_class.split("/")[:2]), []).append(
                     (nice_name(f), title_of(full), href)
                 )
+        for games in sections.values():
+            # Newest first; games not committed yet count as newest. Ties stay A to Z.
+            games.sort(key=lambda g: -added.get(g[2], float("inf")))
         if sections:
             data[cls] = sorted(sections.items(), key=lambda kv: section_key(kv[0]))
     return data
